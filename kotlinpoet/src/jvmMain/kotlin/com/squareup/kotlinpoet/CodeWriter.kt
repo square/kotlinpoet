@@ -811,7 +811,7 @@ internal class CodeWriter(
                 capitalizeAliases,
                 imported.keys,
               )
-              .onEach { (a, qualifiedName) ->
+              .forEach { (a, qualifiedName) ->
                 val alias = a.escapeAsAlias()
                 val canonicalName = qualifiedName.computeCanonicalName()
                 generatedImports[canonicalName] = Import(canonicalName, alias)
