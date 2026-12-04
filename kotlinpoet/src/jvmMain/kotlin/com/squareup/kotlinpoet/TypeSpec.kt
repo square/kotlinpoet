@@ -291,7 +291,10 @@ private constructor(
           propertySpecs.isNotEmpty() ||
             funSpecs.isNotEmpty() ||
             typeSpecs.isNotEmpty() ||
-            initializerBlock.isNotEmpty()
+            initializerBlock.isNotEmpty() ||
+            typeAliasSpecs.isNotEmpty() ||
+            companionBlockSpecs.isNotEmpty() ||
+            primaryConstructor?.body?.isNotEmpty() == true
         ) {
           codeWriter.emit(";\n")
         }
