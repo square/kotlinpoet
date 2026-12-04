@@ -26,7 +26,7 @@ public interface MemberSpecHolder {
   public interface Builder<out T : Builder<T>> {
     @Suppress("UNCHECKED_CAST")
     public fun addProperties(propertySpecs: Iterable<PropertySpec>): T =
-      apply { propertySpecs.map(::addProperty) } as T
+      apply { propertySpecs.forEach(::addProperty) } as T
 
     public fun addProperty(propertySpec: PropertySpec): T
 

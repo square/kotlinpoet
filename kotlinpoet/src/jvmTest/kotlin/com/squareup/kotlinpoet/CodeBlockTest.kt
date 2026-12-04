@@ -274,6 +274,7 @@ class CodeBlockTest {
   }
 
   @Test
+  @Suppress("RETURN_VALUE_NOT_USED_COERCION")
   fun tooManyStatementEnters() {
     val codeBlock = CodeBlock.builder().addStatement("print(«%L»)", "1 + 1").build()
     assertFailure {
@@ -294,6 +295,7 @@ class CodeBlockTest {
   }
 
   @Test
+  @Suppress("RETURN_VALUE_NOT_USED_COERCION")
   fun statementExitWithoutStatementEnter() {
     val codeBlock = CodeBlock.builder().addStatement("print(%L»)", "1 + 1").build()
     assertFailure {
