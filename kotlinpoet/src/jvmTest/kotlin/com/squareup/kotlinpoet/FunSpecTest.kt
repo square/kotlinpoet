@@ -985,6 +985,26 @@ class FunSpecTest {
   }
 
   @Test
+  fun functionWithEscapedContextParameterNames() {
+    val funSpec =
+      FunSpec.builder("foo")
+        .contextParameter("in", STRING)
+        .contextParameter("my param", INT)
+        .contextParameter(BOOLEAN)
+        .build()
+
+    assertThat(funSpec.toString())
+      .isEqualTo(
+        """
+        |context(`in`: kotlin.String, `my param`: kotlin.Int, _: kotlin.Boolean)
+        |public fun foo() {
+        |}
+        |"""
+          .trimMargin()
+      )
+  }
+
+  @Test
   fun functionWithGenericContextParameter() {
     val genericType = TypeVariableName("T")
     val funSpec =
@@ -996,7 +1016,7 @@ class FunSpecTest {
     assertThat(funSpec.toString())
       .isEqualTo(
         """
-        |context(value: T)
+        |context(`value`: T)
         |public fun <T> foo() {
         |}
         |"""
