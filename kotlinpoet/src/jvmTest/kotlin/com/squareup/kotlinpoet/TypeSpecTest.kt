@@ -6119,6 +6119,102 @@ class TypeSpecTest {
       )
   }
 
+  @Test
+  fun enumWithOnlyTypeAlias() {
+    val typeSpec =
+      TypeSpec.enumBuilder("Roshambo")
+        .addEnumConstant("ROCK")
+        .addTypeAlias(TypeAliasSpec.builder("Alias", String::class).build())
+        .build()
+    assertThat(toString(typeSpec))
+      .isEqualTo(
+        """
+        |package com.squareup.tacos
+        |
+        |import kotlin.String
+        |
+        |public enum class Roshambo {
+        |  ROCK,
+        |  ;
+        |
+        |  public typealias Alias = String
+        |}
+        |"""
+          .trimMargin()
+      )
+  }
+
+  @OptIn(ExperimentalKotlinPoetApi::class)
+  @Test
+  fun enumWithOnlyCompanionBlock() {
+    val typeSpec =
+      TypeSpec.enumBuilder("Roshambo")
+        .addEnumConstant("ROCK")
+        .addCompanionBlock(
+          CompanionBlockSpec.Builder()
+            .addFunction(
+              FunSpec.builder("default")
+                .returns(ClassName(tacosPackage, "Roshambo"))
+                .addStatement("return ROCK")
+                .build()
+            )
+            .build()
+        )
+        .build()
+    assertThat(toString(typeSpec))
+      .isEqualTo(
+        """
+        |package com.squareup.tacos
+        |
+        |public enum class Roshambo {
+        |  ROCK,
+        |  ;
+        |
+        |  companion {
+        |    public fun default(): Roshambo = ROCK
+        |  }
+        |}
+        |"""
+          .trimMargin()
+      )
+  }
+
+  @Test
+  fun enumWithOnlyPrimaryConstructorBody() {
+    val typeSpec =
+      TypeSpec.enumBuilder("Roshambo")
+        .primaryConstructor(
+          FunSpec.constructorBuilder()
+            .addParameter("handsign", String::class)
+            .addStatement("require(handsign.isNotEmpty())")
+            .build()
+        )
+        .addEnumConstant(
+          "ROCK",
+          TypeSpec.anonymousClassBuilder().addSuperclassConstructorParameter("%S", "fist").build(),
+        )
+        .build()
+    assertThat(toString(typeSpec))
+      .isEqualTo(
+        """
+        |package com.squareup.tacos
+        |
+        |import kotlin.String
+        |
+        |public enum class Roshambo(
+        |  handsign: String,
+        |) {
+        |  ROCK("fist"),
+        |  ;
+        |  init {
+        |    require(handsign.isNotEmpty())
+        |  }
+        |}
+        |"""
+          .trimMargin()
+      )
+  }
+
   companion object {
     private const val donutsPackage = "com.squareup.donuts"
   }
