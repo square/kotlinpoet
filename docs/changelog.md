@@ -16,6 +16,7 @@ Change Log
  * Fix: Delegated constructor calls with a multiline argument put each argument on its own line. (#2433)
  * Fix: Escape triple quotes in single-line `%P` raw string literals. (#2441)
  * Fix: Emit the mandatory semicolon in enum classes whose only body declarations are type aliases, companion blocks, or primary constructor bodies.
+ * Fix: Escape keyword and special-character context parameter names. (#2451)
 
 ## Version 2.4.0
 
