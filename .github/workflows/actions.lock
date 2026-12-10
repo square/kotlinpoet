@@ -14,7 +14,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-java@v6.3.0'
         - 'actions/setup-python@v7.1.0'
-        - 'jamesives/github-pages-deploy-action@3.7.1'
+        - 'jamesives/github-pages-deploy-action@v4.9.0'
     '.github/workflows/verify-actions-lock.yml':
         - 'actions/checkout@v7.0.1'
         - 'github/gh-actions-lock@verify/v0.5.1'
@@ -51,8 +51,8 @@ dependencies:
         repo_id: 209881172
         uses:
             - 'gradle/actions@v3.5.0'
-    'jamesives/github-pages-deploy-action@3.7.1':
-        ref: '3.7.1'
-        commit: 'sha1-132898c54c57c7cc6b80eb3a89968de8fc283505'
+    'jamesives/github-pages-deploy-action@v4.9.0':
+        ref: 'v4.9.0'
+        commit: 'sha1-fa24774553152dd7873cd16ebd8d959b010c5445'
         owner_id: 10888441
         repo_id: 173468816
