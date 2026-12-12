@@ -43,14 +43,25 @@ allprojects {
 subprojects {
   tasks.withType<KotlinCompile> {
     compilerOptions {
-      jvmTarget = JvmTarget.JVM_1_8
       freeCompilerArgs.add("-jvm-default=no-compatibility")
-      freeCompilerArgs.add("-Xjdk-release=8")
+      // KCT requires Java 17 since 0.16.0.
+      if (name.contains("test", ignoreCase = true)) {
+        jvmTarget = JvmTarget.JVM_17
+        freeCompilerArgs.add("-Xjdk-release=17")
+      } else {
+        jvmTarget = JvmTarget.JVM_1_8
+        freeCompilerArgs.add("-Xjdk-release=8")
+      }
     }
   }
   // Ensure "org.gradle.jvm.version" is set to "8" in Gradle metadata.
   tasks.withType<JavaCompile> {
-    options.release = 8
+    // KCT requires Java 17 since 0.16.0.
+    if (name.contains("test", ignoreCase = true)) {
+      options.release = 17
+    } else {
+      options.release = 8
+    }
   }
 
   if ("test" !in name && buildFile.exists()) {
@@ -122,7 +133,7 @@ subprojects {
     fun Project.setupCheckTask(testTaskName: String) {
       // Copied from https://github.com/square/retrofit/blob/master/retrofit/build.gradle#L28.
       // Create a test task for each supported JDK. We check every "LTS" + current version.
-      val versionsToTest = listOf(8, 11, 17, 21, 25, 27)
+      val versionsToTest = listOf(17, 21, 25, 27)
       for (majorVersion in versionsToTest) {
         val jdkTest = tasks.register<Test>("testJdk$majorVersion") {
           val javaToolchains = project.extensions.getByType(JavaToolchainService::class)
