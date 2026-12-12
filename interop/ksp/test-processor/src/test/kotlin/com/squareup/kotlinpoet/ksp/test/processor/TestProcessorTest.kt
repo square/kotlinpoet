@@ -24,6 +24,7 @@ import com.tschuchort.compiletesting.configureKsp
 import com.tschuchort.compiletesting.kspProcessorOptions
 import com.tschuchort.compiletesting.kspSourcesDir
 import java.io.File
+import kotlin.test.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -622,6 +623,7 @@ class TestProcessorTest {
       )
   }
 
+  @Ignore("Fails with KSP 2.3.14+. See #2458.")
   @Test
   fun transitiveAliases() {
     val compilation =
