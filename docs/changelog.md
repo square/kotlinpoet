@@ -17,6 +17,7 @@ Change Log
  * Fix: Escape triple quotes in single-line `%P` raw string literals. (#2441)
  * Fix: Emit the mandatory semicolon in enum classes whose only body declarations are type aliases, companion blocks, or primary constructor bodies. (#2450)
  * Fix: Escape keyword and special-character context parameter names. (#2451)
+ * Fix: Avoid hanging in an infinite loop when generating import aliases for names with identical normalized segments. (#2462)
 
 ## Version 2.4.0
 

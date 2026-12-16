@@ -179,6 +179,67 @@ class MemberNameTest {
   }
 
   @Test
+  fun memberNamesWithSameNormalizedSegmentsClash() {
+    val packageMember = MemberName("com.example.foo", "create")
+    val objectMember = MemberName(ClassName("com.example", "Foo"), "create")
+    val file =
+      FileSpec.builder("com.example.app", "Sample")
+        .addFunction(
+          FunSpec.builder("run")
+            .addStatement("%M()", packageMember)
+            .addStatement("%M()", objectMember)
+            .build()
+        )
+        .build()
+    assertThat(file.toString())
+      .isEqualTo(
+        """
+        |package com.example.app
+        |
+        |import com.example.Foo.create as comExampleFooCreate_
+        |import com.example.foo.create as comExampleFooCreate
+        |
+        |public fun run() {
+        |  comExampleFooCreate()
+        |  comExampleFooCreate_()
+        |}
+        |"""
+          .trimMargin()
+      )
+  }
+
+  @Test
+  fun memberNameAndCompanionMemberNameClash() {
+    val foo = ClassName("com.example", "Foo")
+    val directMember = MemberName(foo, "create")
+    val companionMember = MemberName(foo.nestedClass("Companion"), "create")
+    val file =
+      FileSpec.builder("com.example.app", "Sample")
+        .addFunction(
+          FunSpec.builder("run")
+            .addStatement("%M()", directMember)
+            .addStatement("%M()", companionMember)
+            .build()
+        )
+        .build()
+    assertThat(file.toString())
+      .isEqualTo(
+        """
+        |package com.example.app
+        |
+        |import com.example.Foo.Companion.create as comExampleFooCreate_
+        |import com.example.Foo.create as comExampleFooCreate
+        |
+        |public fun run() {
+        |  comExampleFooCreate()
+        |  comExampleFooCreate_()
+        |}
+        |"""
+          .trimMargin()
+      )
+  }
+
+  @Test
   fun memberAndClassNamesClash() {
     val squareTacosClass = ClassName("com.squareup.tacos", "SquareTacos")
     val squareTacosFunction = MemberName("com.squareup.tacos.math", "SquareTacos")

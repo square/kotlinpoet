@@ -830,15 +830,18 @@ internal class CodeWriter(
       imported: Set<String>,
     ): List<Pair<String, T>> {
       val canonicalNameSegmentsToQualifiedNames =
-        canonicalNamesToQualifiedNames.mapKeys { (canonicalName, _) ->
+        canonicalNamesToQualifiedNames.map { (canonicalName, qualifiedName) ->
           canonicalName
             .split('.')
             .dropLast(
               1
             ) // Last segment of the canonical name is the simple name, drop it to avoid repetition.
             .filter { it != "Companion" }
-            .map { it.replaceFirstChar(Char::uppercaseChar) }
+            .map { it.replaceFirstChar(Char::uppercaseChar) } to qualifiedName
         }
+      val maxSegments = canonicalNameSegmentsToQualifiedNames.maxOf { (segments, _) ->
+        segments.size
+      }
       val aliasNames = mutableMapOf<String, T>()
       var segmentsToUse = 0
       // Iterate until we have unique aliases for all names.
@@ -852,7 +855,7 @@ internal class CodeWriter(
               .joinToString(separator = "")
               .replaceFirstChar { if (!capitalizeAliases) it.lowercaseChar() else it }
           val aliasSuffix = "_".repeat((segmentsToUse - segments.size).coerceAtLeast(0))
-          val aliasName =
+          var aliasName =
             aliasPrefix + simpleName.replaceFirstChar(Char::uppercaseChar) + aliasSuffix
           // If this name has already been imported (e.g. a regular import already exists with this
           // name),
@@ -860,6 +863,11 @@ internal class CodeWriter(
           if (aliasName in imported) {
             aliasNames.clear()
             continue@outer
+          }
+          if (segmentsToUse >= maxSegments) {
+            while (aliasName in aliasNames || aliasName in imported) {
+              aliasName += "_"
+            }
           }
           aliasNames[aliasName] = qualifiedName
         }
