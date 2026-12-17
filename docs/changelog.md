@@ -3,6 +3,16 @@ Change Log
 
 ## Unreleased
 
+## Version 2.5.0
+
+Thanks to [@lenamonj][lenamonj], [@ptweezy][ptweezy], [@mayokunyusuf][mayokunyusuf], [@mvanhorn][mvanhorn],
+[@GiHoon1123][GiHoon1123], [@havefunatcode][havefunatcode], [@mesubash][mesubash], [@sahuadarsh0][sahuadarsh0],
+[@pcbeingused33][pcbeingused33], [@stevenk05][stevenk05] for contributing to this release.
+
+_2026-12-17_
+
+ * New: Kotlin 2.5.0.
+ * New: KSP 2.3.15.
  * New: Support for companion extensions. (#2406)
  * New: Support for companion blocks. (#2431)
  * New: Deprecate support for context receivers. (#2413)
@@ -993,3 +1003,13 @@ _2017-05-16_
  [mina-jaff]: https://github.com/mina-jaff
  [eyupcanakman]: https://github.com/eyupcanakman
  [arimu1]: https://github.com/arimu1
+ [lenamonj]: https://github.com/lenamonj
+ [ptweezy]: https://github.com/ptweezy
+ [mayokunyusuf]: https://github.com/mayokunyusuf
+ [mvanhorn]: https://github.com/mvanhorn
+ [GiHoon1123]: https://github.com/GiHoon1123
+ [havefunatcode]: https://github.com/havefunatcode
+ [mesubash]: https://github.com/mesubash
+ [sahuadarsh0]: https://github.com/sahuadarsh0
+ [pcbeingused33]: https://github.com/pcbeingused33
+ [stevenk05]: https://github.com/stevenk05
