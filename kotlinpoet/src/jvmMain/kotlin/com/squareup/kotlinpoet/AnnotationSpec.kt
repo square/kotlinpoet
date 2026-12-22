@@ -145,7 +145,7 @@ private constructor(builder: Builder, private val tagMap: TagMap = builder.build
         when (value) {
           is Annotation -> CodeBlock.of("%L", get(value))
           is Class<*> -> CodeBlock.of("%T::class", value)
-          is Enum<*> -> CodeBlock.of("%T.%L", value.javaClass, value.name)
+          is Enum<*> -> CodeBlock.of("%T.%N", value.javaClass, value.name)
           is String -> CodeBlock.of("%S", value)
           is Float -> CodeBlock.of("%Lf", value)
           is Char -> CodeBlock.of("'%L'", characterLiteralWithoutSingleQuotes(value))
@@ -164,7 +164,7 @@ private constructor(builder: Builder, private val tagMap: TagMap = builder.build
     override fun visitAnnotation(a: AnnotationMirror, name: String) = builder.add("%L", get(a))
 
     override fun visitEnumConstant(c: VariableElement, name: String) =
-      builder.add("%T.%L", c.asType().asTypeName(), c.simpleName)
+      builder.add("%T.%N", c.asType().asTypeName(), c.simpleName)
 
     override fun visitType(t: TypeMirror, name: String) = builder.add("%T::class", t.asTypeName())
 
