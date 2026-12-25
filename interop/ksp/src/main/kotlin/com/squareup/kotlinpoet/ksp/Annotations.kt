@@ -27,6 +27,7 @@ import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.ExperimentalKotlinPoetApi
 import com.squareup.kotlinpoet.ParameterizedTypeName
+import com.squareup.kotlinpoet.characterLiteralWithoutSingleQuotes
 
 /**
  * Returns an [AnnotationSpec] representation of this [KSAnnotation] instance.
@@ -147,22 +148,9 @@ internal fun memberForValue(value: Any) =
     is String -> CodeBlock.of("%S", value)
     is Float -> CodeBlock.of("%Lf", value)
     is Double -> CodeBlock.of("%L", value)
-    is Char -> CodeBlock.of("'%L'", value.escaped())
+    is Char -> CodeBlock.of("'%L'", characterLiteralWithoutSingleQuotes(value))
     is Byte -> CodeBlock.of("$value.toByte()")
     is Short -> CodeBlock.of("$value.toShort()")
     // Int or Boolean
     else -> CodeBlock.of("%L", value)
-  }
-
-/** Mirrors the escaping KotlinPoet applies to character literals. */
-private fun Char.escaped(): String =
-  when {
-    this == '\b' -> "\\b"
-    this == '\t' -> "\\t"
-    this == '\n' -> "\\n"
-    this == '\r' -> "\\r"
-    this == '\'' -> "\\'"
-    this == '\\' -> "\\\\"
-    isISOControl() -> "\\u" + code.toString(16).padStart(4, '0')
-    else -> toString()
   }
