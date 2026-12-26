@@ -154,7 +154,7 @@ class TestProcessorTest {
              someClass = String::class,
              someClasses = [String::class, Int::class],
              enumValue = AnnotationEnumValue.ONE,
-             enumValueArray = [AnnotationEnumValue.ONE, AnnotationEnumValue.TWO],
+             enumValueArray = [AnnotationEnumValue.ONE, AnnotationEnumValue.TWO, AnnotationEnumValue.`in`],
              anotherAnnotation = AnotherAnnotation("Hello"),
              anotherAnnotationArray = [AnotherAnnotation("Hello")]
            )
@@ -300,7 +300,7 @@ class TestProcessorTest {
           someClass = String::class,
           someClasses = [String::class, Int::class],
           enumValue = AnnotationEnumValue.ONE,
-          enumValueArray = [AnnotationEnumValue.ONE, AnnotationEnumValue.TWO],
+          enumValueArray = [AnnotationEnumValue.ONE, AnnotationEnumValue.TWO, AnnotationEnumValue.`in`],
           anotherAnnotation = AnotherAnnotation(input = "Hello"),
           anotherAnnotationArray = [AnotherAnnotation(input = "Hello")],
           defaultingString = "defaultValue",

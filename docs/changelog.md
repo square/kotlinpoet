@@ -3,6 +3,7 @@ Change Log
 
 ## Unreleased
 
+ * Fix: Escape enum constant names that are Kotlin keywords in `AnnotationSpec`. (#2465)
  * Fix: Escape `Char` annotation values in KSP interop. (#2466)
 
 ## Version 2.5.0

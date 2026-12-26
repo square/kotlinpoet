@@ -80,6 +80,15 @@ class AnnotationSpecTest {
   )
   inner class IsAnnotated
 
+  enum class Keyword {
+    `in`,
+    `object`,
+  }
+
+  annotation class KeywordAnnotation(val a: Keyword, val b: Array<Keyword>)
+
+  @KeywordAnnotation(a = Keyword.`in`, b = [Keyword.`object`]) inner class IsKeywordAnnotated
+
   @Rule @JvmField val compilation = CompilationRule()
 
   @Test
@@ -178,6 +187,20 @@ class AnnotationSpecTest {
           "m = []" +
           ")"
       )
+  }
+
+  @Test
+  fun escapesKeywordEnumConstantsFromMirrorAndReflection() {
+    val expected =
+      "@com.squareup.kotlinpoet.AnnotationSpecTest.KeywordAnnotation(" +
+        "a = com.squareup.kotlinpoet.AnnotationSpecTest.Keyword.`in`, " +
+        "b = [com.squareup.kotlinpoet.AnnotationSpecTest.Keyword.`object`])"
+
+    val element = compilation.elements.getTypeElement(IsKeywordAnnotated::class.java.canonicalName)
+    assertThat(AnnotationSpec.get(element.annotationMirrors[0]).toString()).isEqualTo(expected)
+
+    val annotation = IsKeywordAnnotated::class.java.getAnnotation(KeywordAnnotation::class.java)
+    assertThat(AnnotationSpec.get(annotation).toString()).isEqualTo(expected)
   }
 
   @Test
