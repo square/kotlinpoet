@@ -5,6 +5,7 @@ Change Log
 
  * Fix: Escape enum constant names that are Kotlin keywords in `AnnotationSpec`. (#2465)
  * Fix: Escape `Char` annotation values in KSP interop. (#2466)
+ * Fix: Emit `u` suffix for unsigned integer annotation arguments in KSP interop.
 
 ## Version 2.5.0
 
