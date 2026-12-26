@@ -82,6 +82,7 @@ enum class AnnotationEnumValue {
   ONE,
   TWO,
   THREE,
+  `in`,
 }
 
 annotation class AnnotationWithVararg(val simpleArg: Int, vararg val args: String)

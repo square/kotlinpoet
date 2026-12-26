@@ -117,7 +117,7 @@ private fun addValueToBlock(value: Any, member: CodeBlock.Builder, omitDefaultVa
               "Could not resolve enclosing enum class of entry ${declaration.qualifiedName?.asString()}"
             )
         val entry = declaration.simpleName.getShortName()
-        member.add("%T.%L", parent.toClassName(), entry)
+        member.add("%T.%N", parent.toClassName(), entry)
       } else {
         member.add("%T::class", declaration.toClassName())
       }
@@ -129,7 +129,7 @@ private fun addValueToBlock(value: Any, member: CodeBlock.Builder, omitDefaultVa
     }
 
     is KSName ->
-      member.add("%T.%L", ClassName.bestGuess(value.getQualifier()), value.getShortName())
+      member.add("%T.%N", ClassName.bestGuess(value.getQualifier()), value.getShortName())
 
     is KSAnnotation -> member.add("%L", value.toAnnotationSpec(omitDefaultValues))
     else -> member.add(memberForValue(value))
@@ -143,7 +143,7 @@ private fun addValueToBlock(value: Any, member: CodeBlock.Builder, omitDefaultVa
 internal fun memberForValue(value: Any) =
   when (value) {
     is Class<*> -> CodeBlock.of("%T::class", value)
-    is Enum<*> -> CodeBlock.of("%T.%L", value.javaClass, value.name)
+    is Enum<*> -> CodeBlock.of("%T.%N", value.javaClass, value.name)
     is String -> CodeBlock.of("%S", value)
     is Float -> CodeBlock.of("%Lf", value)
     is Double -> CodeBlock.of("%L", value)

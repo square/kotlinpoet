@@ -3,6 +3,8 @@ Change Log
 
 ## Unreleased
 
+ * Fix: Escape enum constant names that are Kotlin keywords in `AnnotationSpec`. (#2465)
+
 ## Version 2.5.0
 
 Thanks to [@lenamonj][lenamonj], [@ptweezy][ptweezy], [@mayokunyusuf][mayokunyusuf], [@mvanhorn][mvanhorn],
