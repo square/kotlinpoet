@@ -17,6 +17,18 @@ plugins {
   kotlin("jvm")
 }
 
+// Lets this module use internal declarations from :kotlinpoet
+val friendModule =
+  configurations.compileClasspath.map { classpath ->
+    classpath.incoming
+      .artifactView {
+        componentFilter { it is ProjectComponentIdentifier && it.projectPath == ":kotlinpoet" }
+      }
+      .files
+  }
+
+tasks.compileKotlin { friendPaths.from(friendModule) }
+
 tasks.jar {
   manifest {
     attributes("Automatic-Module-Name" to "com.squareup.kotlinpoet.ksp")
