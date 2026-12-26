@@ -339,4 +339,31 @@ class LambdaTypeNameTest {
     assertThat(tagged).isEqualTo(lambdaTypeName)
     assertThat(tagged.hashCode()).isEqualTo(lambdaTypeName.hashCode())
   }
+
+  @Test
+  fun lambdaReceiverHasParens() {
+    val typeName =
+      LambdaTypeName.get(receiver = LambdaTypeName.get(returnType = UNIT), returnType = UNIT)
+    assertThat(typeName.toString()).isEqualTo("(() -> kotlin.Unit).() -> kotlin.Unit")
+  }
+
+  @Test
+  fun suspendingLambdaReceiverHasParens() {
+    val typeName =
+      LambdaTypeName.get(
+        receiver = LambdaTypeName.get(returnType = UNIT).copy(suspending = true),
+        returnType = UNIT,
+      )
+    assertThat(typeName.toString()).isEqualTo("(suspend () -> kotlin.Unit).() -> kotlin.Unit")
+  }
+
+  @Test
+  fun nullableLambdaReceiverHasSingleParens() {
+    val typeName =
+      LambdaTypeName.get(
+        receiver = LambdaTypeName.get(returnType = UNIT).copy(nullable = true),
+        returnType = UNIT,
+      )
+    assertThat(typeName.toString()).isEqualTo("(() -> kotlin.Unit)?.() -> kotlin.Unit")
+  }
 }

@@ -97,7 +97,8 @@ private constructor(
     }
 
     receiver?.let {
-      if (it.isAnnotated) {
+      // A nullable lambda already emits its own parentheses.
+      if (it.isAnnotated || (it is LambdaTypeName && !it.isNullable)) {
         out.emitCode("(%T).", it)
       } else {
         out.emitCode("%T.", it)
