@@ -81,7 +81,7 @@ internal constructor(
     if (enclosingType != null) {
       enclosingType.emitAnnotations(out)
       enclosingType.emit(out)
-      out.emit("." + rawType.simpleName)
+      out.emit("." + rawType.simpleName.escapeIfNecessary())
     } else {
       rawType.emitAnnotations(out)
       rawType.emit(out)

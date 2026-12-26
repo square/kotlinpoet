@@ -3,6 +3,7 @@ Change Log
 
 ## Unreleased
 
+ * Fix: Escape keyword names of classes nested inside a parameterized type.
  * Fix: Escape enum constant names that are Kotlin keywords in `AnnotationSpec`. (#2465)
  * Fix: Escape `Char` annotation values in KSP interop. (#2466)
 

@@ -249,4 +249,12 @@ class ParameterizedTypeNameTest {
     // Should produce a valid TypeName without stack overflow
     assertThat(typeName.toString()).contains("T")
   }
+
+  @Test
+  fun keywordNestedClassNameIsEscaped() {
+    val typeName =
+      ClassName("com.example", "Outer").parameterizedBy(STRING).nestedClass("object", listOf(INT))
+    assertThat(typeName.toString())
+      .isEqualTo("com.example.Outer<kotlin.String>.`object`<kotlin.Int>")
+  }
 }
