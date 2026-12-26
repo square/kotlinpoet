@@ -567,6 +567,20 @@ class AnnotationSpecTest {
       )
   }
 
+  annotation class Limits(val min: Float, val max: Double)
+
+  @Limits(min = Float.NEGATIVE_INFINITY, max = Double.NaN) class Limited
+
+  @Test
+  fun nonFiniteFloatingPointValues() {
+    val annotation = Limited::class.java.getAnnotation(Limits::class.java)
+    assertThat(AnnotationSpec.get(annotation).toString())
+      .isEqualTo(
+        "@com.squareup.kotlinpoet.AnnotationSpecTest.Limits(" +
+          "max = kotlin.Double.NaN, min = kotlin.Float.NEGATIVE_INFINITY)"
+      )
+  }
+
   private fun toString(annotationSpec: AnnotationSpec) =
     toString(TypeSpec.classBuilder("Taco").addAnnotation(annotationSpec).build())
 

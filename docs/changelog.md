@@ -3,6 +3,7 @@ Change Log
 
 ## Unreleased
 
+ * Fix: Emit `NaN` and infinite `Float` and `Double` values as constant references instead of throwing.
  * Fix: Escape enum constant names that are Kotlin keywords in `AnnotationSpec`. (#2465)
  * Fix: Escape `Char` annotation values in KSP interop. (#2466)
 

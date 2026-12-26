@@ -816,4 +816,21 @@ class CodeBlockTest {
       .isInstanceOf<IllegalStateException>()
       .hasMessage("Named context parameter required")
   }
+
+  @Test
+  fun nonFiniteFloatingPointLiterals() {
+    val codeBlock =
+      CodeBlock.of(
+        "%L, %L, %L, %L",
+        Double.NaN,
+        Double.POSITIVE_INFINITY,
+        Double.NEGATIVE_INFINITY,
+        Float.NaN,
+      )
+    assertThat(codeBlock.toString())
+      .isEqualTo(
+        "kotlin.Double.NaN, kotlin.Double.POSITIVE_INFINITY, " +
+          "kotlin.Double.NEGATIVE_INFINITY, kotlin.Float.NaN"
+      )
+  }
 }

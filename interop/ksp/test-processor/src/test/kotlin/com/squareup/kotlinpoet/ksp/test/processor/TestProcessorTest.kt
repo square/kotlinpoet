@@ -16,6 +16,7 @@
 package com.squareup.kotlinpoet.ksp.test.processor
 
 import assertk.assertThat
+import assertk.assertions.contains
 import assertk.assertions.isEqualTo
 import com.tschuchort.compiletesting.KotlinCompilation
 import com.tschuchort.compiletesting.SourceFile
@@ -108,6 +109,40 @@ class TestProcessorTest {
           public fun callable(`value`: @Mark(`value` = "callable") (suspend (@Mark(`value` = "parameter") Factory) -> @Mark(`value` = "return") Factory?)?): Unit = TODO()
         }
 
+        """
+          .trimIndent()
+      )
+  }
+
+  @Test
+  fun nonFiniteAnnotationArguments() {
+    val compilation =
+      prepareCompilation(
+        kotlin(
+          "Example.kt",
+          """
+          package test
+
+          import com.squareup.kotlinpoet.ksp.test.processor.ExampleAnnotation
+
+          annotation class Limits(val min: Float, val max: Double)
+
+          @ExampleAnnotation
+          @Limits(min = Float.NEGATIVE_INFINITY, max = Double.NaN)
+          class Example
+          """,
+        )
+      )
+    val result = compilation.compile()
+    assertThat(result.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
+    val generatedFileText = File(compilation.kspSourcesDir, "kotlin/test/TestExample.kt").readText()
+    assertThat(generatedFileText)
+      .contains(
+        """
+        @Limits(
+          min = Float.NEGATIVE_INFINITY,
+          max = Double.NaN,
+        )
         """
           .trimIndent()
       )

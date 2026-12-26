@@ -147,7 +147,7 @@ private constructor(builder: Builder, private val tagMap: TagMap = builder.build
           is Class<*> -> CodeBlock.of("%T::class", value)
           is Enum<*> -> CodeBlock.of("%T.%N", value.javaClass, value.name)
           is String -> CodeBlock.of("%S", value)
-          is Float -> CodeBlock.of("%Lf", value)
+          is Float -> CodeBlock.of(if (value.isFinite()) "%Lf" else "%L", value)
           is Char -> CodeBlock.of("'%L'", characterLiteralWithoutSingleQuotes(value))
           else -> CodeBlock.of("%L", value)
         }
