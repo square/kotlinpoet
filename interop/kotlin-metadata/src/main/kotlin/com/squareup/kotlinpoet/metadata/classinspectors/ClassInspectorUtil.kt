@@ -95,7 +95,7 @@ internal object ClassInspectorUtil {
     return when (literal) {
       is String -> CodeBlock.of("%S", literal)
       is Long -> CodeBlock.of("%LL", literal)
-      is Float -> CodeBlock.of("%LF", literal)
+      is Float -> CodeBlock.of(if (literal.isFinite()) "%LF" else "%L", literal)
       else -> CodeBlock.of("%L", literal)
     }
   }

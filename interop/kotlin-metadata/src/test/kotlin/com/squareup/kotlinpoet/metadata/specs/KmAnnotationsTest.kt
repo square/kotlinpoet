@@ -124,6 +124,19 @@ class KmAnnotationsTest {
   }
 
   @Test
+  fun nonFiniteFloatValue() {
+    val annotation =
+      KmAnnotation("test/FloatValueAnnotation", mapOf("value" to FloatValue(Float.NaN)))
+    assertThat(annotation.toAnnotationSpec().toString())
+      .isEqualTo(
+        """
+        @test.FloatValueAnnotation(value = kotlin.Float.NaN)
+        """
+          .trimIndent()
+      )
+  }
+
+  @Test
   fun doubleValue() {
     val annotation = KmAnnotation("test/DoubleValueAnnotation", mapOf("value" to DoubleValue(2.0)))
     assertThat(annotation.toAnnotationSpec().toString())
