@@ -206,6 +206,56 @@ class TypeVariableNameTest {
   }
 
   @Test
+  fun copyAddsVariance() {
+    val typeSpec =
+      TypeSpec.classBuilder("Taco")
+        .addTypeVariable(TypeVariableName("E", Number::class).copy(variance = KModifier.OUT))
+        .build()
+    assertThat(typeSpec.toString())
+      .isEqualTo(
+        """
+        |public class Taco<out E : kotlin.Number>
+        |"""
+          .trimMargin()
+      )
+  }
+
+  @Test
+  fun copyChangesVariance() {
+    val typeVariableName = TypeVariableName("E", variance = KModifier.IN)
+    assertThat(typeVariableName.copy(variance = KModifier.OUT).variance).isEqualTo(KModifier.OUT)
+  }
+
+  @Test
+  fun copyRemovesVariance() {
+    val typeSpec =
+      TypeSpec.classBuilder("Taco")
+        .addTypeVariable(TypeVariableName("E", variance = KModifier.IN).copy(variance = null))
+        .build()
+    assertThat(typeSpec.toString())
+      .isEqualTo(
+        """
+        |public class Taco<E>
+        |"""
+          .trimMargin()
+      )
+  }
+
+  @Test
+  fun copyKeepsVarianceByDefault() {
+    val typeVariableName =
+      TypeVariableName("E", variance = KModifier.OUT)
+        .copy(bounds = listOf(Number::class.asTypeName()), reified = true)
+    assertThat(typeVariableName.variance).isEqualTo(KModifier.OUT)
+  }
+
+  @Test
+  fun copyWithInvalidVariance() {
+    assertFailure { TypeVariableName("E").copy(variance = KModifier.FINAL) }
+      .isInstanceOf<IllegalArgumentException>()
+  }
+
+  @Test
   fun reified() {
     val funSpec =
       FunSpec.builder("printMembers")
