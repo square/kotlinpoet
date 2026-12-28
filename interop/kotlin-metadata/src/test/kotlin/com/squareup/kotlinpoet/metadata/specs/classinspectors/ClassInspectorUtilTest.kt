@@ -27,6 +27,12 @@ import kotlin.test.Test
 class ClassInspectorUtilTest {
 
   @Test
+  fun codeLiteralOf_nonFiniteFloat() {
+    assertThat(ClassInspectorUtil.codeLiteralOf(Float.POSITIVE_INFINITY).toString())
+      .isEqualTo("kotlin.Float.POSITIVE_INFINITY")
+  }
+
+  @Test
   fun createClassName_simple() {
     assertThat(ClassInspectorUtil.createClassName("some/path/Foo"))
       .isEqualTo(ClassName("some.path", "Foo"))

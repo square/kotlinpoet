@@ -146,7 +146,7 @@ internal fun memberForValue(value: Any) =
     is Class<*> -> CodeBlock.of("%T::class", value)
     is Enum<*> -> CodeBlock.of("%T.%N", value.javaClass, value.name)
     is String -> CodeBlock.of("%S", value)
-    is Float -> CodeBlock.of("%Lf", value)
+    is Float -> CodeBlock.of(if (value.isFinite()) "%Lf" else "%L", value)
     is Double -> CodeBlock.of("%L", value)
     is Char -> CodeBlock.of("'%L'", characterLiteralWithoutSingleQuotes(value))
     is Byte -> CodeBlock.of("$value.toByte()")

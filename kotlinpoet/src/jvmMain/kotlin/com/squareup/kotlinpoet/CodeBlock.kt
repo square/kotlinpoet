@@ -491,7 +491,23 @@ private constructor(internal val formatParts: List<String>, internal val args: L
         else -> throw IllegalArgumentException("expected name but was $o")
       }
 
-    private fun argToLiteral(o: Any?) = if (o is Number) formatNumericValue(o) else o
+    private fun argToLiteral(o: Any?) =
+      when {
+        o is Double && !o.isFinite() -> nonFiniteLiteral(DOUBLE, o)
+        o is Float && !o.isFinite() -> nonFiniteLiteral(FLOAT, o.toDouble())
+        o is Number -> formatNumericValue(o)
+        else -> o
+      }
+
+    private fun nonFiniteLiteral(type: ClassName, value: Double): CodeBlock {
+      val constant =
+        when {
+          value.isNaN() -> "NaN"
+          value > 0 -> "POSITIVE_INFINITY"
+          else -> "NEGATIVE_INFINITY"
+        }
+      return CodeBlock.of("%T.%L", type, constant)
+    }
 
     private fun argToString(o: Any?) = o?.toString()
 

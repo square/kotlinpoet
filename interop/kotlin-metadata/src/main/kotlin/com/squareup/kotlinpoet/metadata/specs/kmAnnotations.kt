@@ -57,7 +57,7 @@ internal fun KmAnnotationArgument.toCodeBlock(): CodeBlock {
     is ShortValue -> CodeBlock.of("%L", value)
     is IntValue -> CodeBlock.of("%L", value)
     is LongValue -> CodeBlock.of("%LL", value)
-    is FloatValue -> CodeBlock.of("%LF", value)
+    is FloatValue -> CodeBlock.of(if (value.isFinite()) "%LF" else "%L", value)
     is DoubleValue -> CodeBlock.of("%L", value)
     is BooleanValue -> CodeBlock.of("%L", value)
     is UByteValue -> CodeBlock.of("%Lu", value)
