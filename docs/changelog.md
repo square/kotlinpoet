@@ -3,6 +3,7 @@ Change Log
 
 ## Unreleased
 
+ * Fix: Referencing a type nested in an unnamed companion object no longer throws a `NullPointerException`. (#2470)
  * Fix: Escape enum constant names that are Kotlin keywords in `AnnotationSpec`. (#2465)
  * Fix: Escape `Char` annotation values in KSP interop. (#2466)
 

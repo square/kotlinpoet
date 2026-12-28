@@ -596,7 +596,11 @@ internal class CodeWriter(
   private fun stackClassName(stackDepth: Int, simpleName: String): ClassName {
     var className = ClassName(packageName, typeSpecStack[0].name!!)
     for (i in 1..stackDepth) {
-      className = className.nestedClass(typeSpecStack[i].name!!)
+      val typeSpec = typeSpecStack[i]
+      val name =
+        if (KModifier.COMPANION in typeSpec.modifiers) typeSpec.name ?: "Companion"
+        else typeSpec.name!!
+      className = className.nestedClass(name)
     }
     return className.nestedClass(simpleName)
   }

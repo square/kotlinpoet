@@ -6218,4 +6218,35 @@ class TypeSpecTest {
   companion object {
     private const val donutsPackage = "com.squareup.donuts"
   }
+
+  @Test
+  fun nestedTypeInUnnamedCompanionObject() {
+    val bar = ClassName("com.squareup.tacos", "Taco", "Companion", "Bar")
+    val typeSpec =
+      TypeSpec.classBuilder("Taco")
+        .addType(
+          TypeSpec.companionObjectBuilder()
+            .addFunction(
+              FunSpec.builder("bar").returns(bar).addStatement("return %T()", bar).build()
+            )
+            .addType(TypeSpec.classBuilder("Bar").build())
+            .build()
+        )
+        .build()
+    assertThat(toString(typeSpec))
+      .isEqualTo(
+        """
+        |package com.squareup.tacos
+        |
+        |public class Taco {
+        |  public companion object {
+        |    public fun bar(): Bar = Bar()
+        |
+        |    public class Bar
+        |  }
+        |}
+        |"""
+          .trimMargin()
+      )
+  }
 }
