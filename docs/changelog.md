@@ -3,6 +3,7 @@ Change Log
 
 ## Unreleased
 
+ * New: `TypeVariableName.copy()` can add, change or remove a type variable's variance. (#2474)
  * Fix: Escape enum constant names that are Kotlin keywords in `AnnotationSpec`. (#2465)
  * Fix: Escape `Char` annotation values in KSP interop. (#2466)
 

@@ -22,6 +22,7 @@ import java.util.Collections
 import javax.lang.model.element.TypeParameterElement
 import javax.lang.model.type.TypeMirror
 import javax.lang.model.type.TypeVariable
+import kotlin.DeprecationLevel.HIDDEN
 import kotlin.reflect.KClass
 import kotlin.reflect.KTypeParameter
 import kotlin.reflect.KVariance
@@ -51,13 +52,19 @@ private constructor(
     return copy(nullable, annotations, this.bounds, this.isReified, tags)
   }
 
+  /**
+   * Returns a copy of this type variable. [variance] must be [KModifier.IN], [KModifier.OUT], or
+   * null to remove the variance.
+   */
   public fun copy(
     nullable: Boolean = this.isNullable,
     annotations: List<AnnotationSpec> = this.annotations.toList(),
     bounds: List<TypeName> = this.bounds.toList(),
     reified: Boolean = this.isReified,
     tags: Map<KClass<*>, Any> = this.tagMap.tags,
+    variance: KModifier? = this.variance,
   ): TypeVariableName {
+    requireValidVariance(variance)
     return TypeVariableName(
       name,
       bounds.withoutImplicitBound(),
@@ -68,6 +75,15 @@ private constructor(
       tags,
     )
   }
+
+  @Deprecated("This function will be removed in KotlinPoet 3.0.", level = HIDDEN)
+  public fun copy(
+    nullable: Boolean = this.isNullable,
+    annotations: List<AnnotationSpec> = this.annotations.toList(),
+    bounds: List<TypeName> = this.bounds.toList(),
+    reified: Boolean = this.isReified,
+    tags: Map<KClass<*>, Any> = this.tagMap.tags,
+  ): TypeVariableName = copy(nullable, annotations, bounds, reified, tags, variance)
 
   private fun List<TypeName>.withoutImplicitBound(): List<TypeName> {
     return if (size == 1) this else filterNot { it == NULLABLE_ANY }
@@ -104,12 +120,16 @@ private constructor(
 
   public companion object {
     internal fun of(name: String, bounds: List<TypeName>, variance: KModifier?): TypeVariableName {
-      require(variance == null || variance.isOneOf(KModifier.IN, KModifier.OUT)) {
-        "$variance is an invalid variance modifier, the only allowed values are in and out!"
-      }
+      requireValidVariance(variance)
       require(bounds.isNotEmpty()) { "$name has no bounds" }
       // Strip Any? from bounds if it is present.
       return TypeVariableName(name, bounds, variance)
+    }
+
+    private fun requireValidVariance(variance: KModifier?) {
+      require(variance == null || variance.isOneOf(KModifier.IN, KModifier.OUT)) {
+        "$variance is an invalid variance modifier, the only allowed values are in and out!"
+      }
     }
 
     /** Returns type variable named `name` with `variance` and without bounds. */
