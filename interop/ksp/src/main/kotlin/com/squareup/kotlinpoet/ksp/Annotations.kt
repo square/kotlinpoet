@@ -151,6 +151,10 @@ internal fun memberForValue(value: Any) =
     is Char -> CodeBlock.of("'%L'", characterLiteralWithoutSingleQuotes(value))
     is Byte -> CodeBlock.of("$value.toByte()")
     is Short -> CodeBlock.of("$value.toShort()")
+    is UByte,
+    is UShort,
+    is UInt,
+    is ULong -> CodeBlock.of("%Lu", value)
     // Int or Boolean
     else -> CodeBlock.of("%L", value)
   }

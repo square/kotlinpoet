@@ -1170,6 +1170,70 @@ class TestProcessorTest {
       )
   }
 
+  @Test
+  fun unsignedAnnotationArguments() {
+    val compilation =
+      prepareCompilation(
+        kotlin(
+          "Example.kt",
+          """
+          package test
+
+          import com.squareup.kotlinpoet.ksp.test.processor.ExampleAnnotation
+
+          annotation class UnsignedAnnotation(
+            val ub: UByte,
+            val us: UShort,
+            val ui: UInt,
+            val ul: ULong,
+            val uba: UByteArray,
+            val usa: UShortArray,
+            val uia: UIntArray,
+            val ula: ULongArray,
+          )
+
+          @ExampleAnnotation
+          @UnsignedAnnotation(
+            ub = 1u,
+            us = 2u,
+            ui = 4294967295u,
+            ul = 18446744073709551615uL,
+            uba = [1u, 255u],
+            usa = [2u, 65535u],
+            uia = [3u, 4294967295u],
+            ula = [4uL, 18446744073709551615uL],
+          )
+          class Example
+          """,
+        )
+      )
+
+    val result = compilation.compile()
+    assertThat(result.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
+    val generatedFileText = File(compilation.kspSourcesDir, "kotlin/test/TestExample.kt").readText()
+
+    assertThat(generatedFileText)
+      .isEqualTo(
+        """
+        package test
+
+        @UnsignedAnnotation(
+          ub = 1u,
+          us = 2u,
+          ui = 4294967295u,
+          ul = 18446744073709551615u,
+          uba = [1u, 255u],
+          usa = [2u, 65535u],
+          uia = [3u, 4294967295u],
+          ula = [4u, 18446744073709551615u],
+        )
+        public class TestExample
+
+        """
+          .trimIndent()
+      )
+  }
+
   private fun prepareCompilation(vararg sourceFiles: SourceFile): KotlinCompilation {
     return KotlinCompilation().apply {
       workingDir = temporaryFolder.root
