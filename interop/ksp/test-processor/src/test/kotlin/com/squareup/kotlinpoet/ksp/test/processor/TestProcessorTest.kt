@@ -16,7 +16,15 @@
 package com.squareup.kotlinpoet.ksp.test.processor
 
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import com.google.devtools.ksp.getDeclaredProperties
+import com.google.devtools.ksp.processing.Resolver
+import com.google.devtools.ksp.processing.SymbolProcessor
+import com.google.devtools.ksp.processing.SymbolProcessorProvider
+import com.google.devtools.ksp.symbol.KSAnnotated
+import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.squareup.kotlinpoet.ksp.toTypeName
 import com.tschuchort.compiletesting.KotlinCompilation
 import com.tschuchort.compiletesting.SourceFile
 import com.tschuchort.compiletesting.SourceFile.Companion.kotlin
@@ -1122,6 +1130,63 @@ class TestProcessorTest {
   }
 
   @Test
+  fun extensionFunctionTypesUnderKsp2() {
+    val functionTypesFile = File(temporaryFolder.root, "function-types.txt")
+    val compilation =
+      KotlinCompilation().apply {
+        workingDir = temporaryFolder.root
+        inheritClassPath = true
+        sources =
+          listOf(
+            kotlin(
+              "Example.kt",
+              """
+              package test
+
+              @Debug
+              class Example {
+                val receiver: String.() -> Unit = {}
+                val suspendReceiver: suspend String.() -> Unit = {}
+                val nested: List<String.() -> Unit> = emptyList()
+                val higherOrder: (String.() -> Unit) -> Unit = {}
+                val alias: ReceiverAlias = {}
+                val annotated: @test.ExtensionFunctionType("keep") String = ""
+              }
+
+              typealias ReceiverAlias = String.() -> Unit
+
+              annotation class Debug
+
+              @Target(AnnotationTarget.TYPE)
+              annotation class ExtensionFunctionType(val value: String)
+              """,
+            )
+          )
+        configureKsp {
+          symbolProcessorProviders += SymbolProcessorProvider {
+            FunctionTypeProcessor(functionTypesFile)
+          }
+        }
+      }
+
+    val result = compilation.compile()
+    assertThat(result.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
+    assertThat(functionTypesFile.readLines())
+      .containsExactly(
+        "receiver ref=kotlin.String.() -> kotlin.Unit type=kotlin.Function1<kotlin.String, kotlin.Unit>",
+        "suspendReceiver ref=suspend kotlin.String.() -> kotlin.Unit " +
+          "type=kotlin.coroutines.SuspendFunction1<kotlin.String, kotlin.Unit>",
+        "nested ref=kotlin.collections.List<kotlin.String.() -> kotlin.Unit> " +
+          "type=kotlin.collections.List<kotlin.Function1<kotlin.String, kotlin.Unit>>",
+        "higherOrder ref=(kotlin.Function1<kotlin.String, kotlin.Unit>) -> kotlin.Unit " +
+          "type=kotlin.Function1<kotlin.Function1<kotlin.String, kotlin.Unit>, kotlin.Unit>",
+        "alias ref=test.ReceiverAlias type=test.ReceiverAlias",
+        "annotated ref=@test.ExtensionFunctionType(`value` = \"keep\") kotlin.String " +
+          "type=@test.ExtensionFunctionType(`value` = \"keep\") kotlin.String",
+      )
+  }
+
+  @Test
   fun complexAliasing() {
     val compilation =
       prepareCompilation(
@@ -1168,6 +1233,24 @@ class TestProcessorTest {
         """
           .trimIndent()
       )
+  }
+
+  private class FunctionTypeProcessor(private val output: File) : SymbolProcessor {
+    override fun process(resolver: Resolver): List<KSAnnotated> {
+      val functionTypes =
+        resolver
+          .getSymbolsWithAnnotation("test.Debug")
+          .filterIsInstance<KSClassDeclaration>()
+          .single()
+          .getDeclaredProperties()
+          .map { property ->
+            val name = property.simpleName.asString()
+            "$name ref=${property.type.toTypeName()} type=${property.type.resolve().toTypeName()}"
+          }
+          .toList()
+      output.writeText(functionTypes.joinToString("\n"))
+      return emptyList()
+    }
   }
 
   private fun prepareCompilation(vararg sourceFiles: SourceFile): KotlinCompilation {
