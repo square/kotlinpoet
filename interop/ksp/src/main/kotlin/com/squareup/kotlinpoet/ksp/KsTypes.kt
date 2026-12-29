@@ -15,6 +15,7 @@
  */
 package com.squareup.kotlinpoet.ksp
 
+import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSCallableReference
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSDeclaration
@@ -142,7 +143,8 @@ internal fun KSType.toTypeName(
 
   return type.copy(
     nullable = isMarkedNullable,
-    annotations = annotations.map { it.toAnnotationSpec() }.toList(),
+    annotations =
+      annotations.filterNot { it.isExtensionFunctionType() }.map { it.toAnnotationSpec() }.toList(),
   )
 }
 
@@ -242,14 +244,22 @@ public fun KSTypeReference.toTypeName(
   return typeName.copy(
     annotations =
       typeAnnotations
-        .filterNot {
-          // KSP exposes this synthetic marker, but the lambda receiver already represents it.
-          typeName is LambdaTypeName &&
-            it.origin == Origin.SYNTHETIC &&
-            it.shortName.asString() == "ExtensionFunctionType"
-        }
+        // KSP exposes a synthetic ExtensionFunctionType marker on function types with a receiver.
+        .filterNot { it.isExtensionFunctionType() }
         .map { it.toAnnotationSpec() }
   )
+}
+
+private fun KSAnnotation.isExtensionFunctionType(): Boolean {
+  // KSP's synthetic marker has an unresolvable annotation type in KSP2. Real type-use
+  // annotations can also have the SYNTHETIC origin in KSP2, and may even share the marker's
+  // short name.
+  if (origin != Origin.SYNTHETIC || shortName.asString() != "ExtensionFunctionType") {
+    return false
+  }
+  val resolved = annotationType.resolve()
+  return resolved.isError ||
+    resolved.declaration.qualifiedName?.asString() == "kotlin.ExtensionFunctionType"
 }
 
 private fun resolveTypeParameter(

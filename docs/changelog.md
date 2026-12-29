@@ -3,6 +3,7 @@ Change Log
 
 ## Unreleased
 
+ * Fix: `KSType.toTypeName()` no longer throws for function types with a receiver. (#2475)
  * Fix: Escape enum constant names that are Kotlin keywords in `AnnotationSpec`. (#2465)
  * Fix: Escape `Char` annotation values in KSP interop. (#2466)
 
