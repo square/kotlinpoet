@@ -251,11 +251,15 @@ public fun KSTypeReference.toTypeName(
 }
 
 private fun KSAnnotation.isExtensionFunctionType(): Boolean {
-  // KSP's synthetic marker has an unresolvable annotation type. Real type-use annotations can also
-  // have the SYNTHETIC origin in KSP2, and may even share the marker's short name.
-  return origin == Origin.SYNTHETIC &&
-    shortName.asString() == "ExtensionFunctionType" &&
-    annotationType.resolve().isError
+  // KSP's synthetic marker has an unresolvable annotation type in KSP2. Real type-use
+  // annotations can also have the SYNTHETIC origin in KSP2, and may even share the marker's
+  // short name.
+  if (origin != Origin.SYNTHETIC || shortName.asString() != "ExtensionFunctionType") {
+    return false
+  }
+  val resolved = annotationType.resolve()
+  return resolved.isError ||
+    resolved.declaration.qualifiedName?.asString() == "kotlin.ExtensionFunctionType"
 }
 
 private fun resolveTypeParameter(
